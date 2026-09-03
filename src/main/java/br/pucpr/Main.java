@@ -13,6 +13,9 @@ import br.pucpr.table.model.ColumnTableData;
 import br.pucpr.user.*;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import br.pucpr.table.Pagination;
+import br.pucpr.table.model.PaginatedTableData;
+
 
 public class Main {
   public static void main(String[] args)
@@ -28,7 +31,7 @@ public class Main {
     usuarios.add(new User(106L, "", "beatriz@email.com", "55566677788"));
 
     System.out.println("IMPRIMINDO USUARIOS");
-    System.out.println("-------------------");
+    System.out.println("-------------- 2-----");
     new Table(
             new ColumnTableData<>(
                 usuarios, new IdColumn(), new CpfColumn(), new EmailColumn(), new NameColumn()),
@@ -48,23 +51,58 @@ public class Main {
     planetas.add(new Planet("Plutão", 2376, 5_906_380_000L, DWARF));
 
     System.out.println();
-    System.out.println("IMPRIMINDO PLANETAS");
-    System.out.println("-------------------");
-    new Table(new ColumnTableData<>(planetas, PlanetaColumns.values())).print();
+    System.out.println("USUARIOS PAGINADOS");
+    System.out.println("------------------");
 
-    System.out.println("PLANETAS REFLETIDOS");
-    System.out.println("-------------------");
+    var userData =
+            new ColumnTableData<>(
+                    usuarios,
+                    new IdColumn(),
+                    new CpfColumn(),
+                    new EmailColumn(),
+                    new NameColumn());
 
-    new TableBuilder()
-        .light()
-        .rightAligned()
-        .withData(
-            planetas,
-            c ->
-                c.add(PlanetaColumns.values())
-                    .add(
-                        "Distance (au)",
-                        p -> "%,11.2f".formatted(Planet.kmToAu(p.sunDistanceKm()))))
-        .print();
+    var pagination = new Pagination(userData, 2);
+
+    var paginatedTable = new Table(pagination.data(), LIGHT, true);
+
+
+    System.out.println("Página " + (pagination.page() + 1) + " de " + pagination.totalPages());
+    paginatedTable.print();
+
+
+    pagination.next();
+    System.out.println("Página " + (pagination.page() + 1) + " de " + pagination.totalPages());
+    paginatedTable.print();
+
+
+    pagination.next();
+    System.out.println("Página " + (pagination.page() + 1) + " de " + pagination.totalPages());
+    paginatedTable.print();
+
+    pagination.previous();
+
+    System.out.println(
+            "Voltando para página " + (pagination.page() + 1) + " de " + pagination.totalPages());
+
+    paginatedTable.print();
+
+    pagination.first();
+
+    System.out.println(
+            "Primeira página: " + (pagination.page() + 1) + " de " + pagination.totalPages());
+
+    paginatedTable.print();
+
+    pagination.last();
+
+    System.out.println(
+            "Última página: " + (pagination.page() + 1) + " de " + pagination.totalPages());
+
+    paginatedTable.print();
+
+
   }
+
+
 }
