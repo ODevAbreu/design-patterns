@@ -1,6 +1,6 @@
 package br.pucpr.table.model;
 
-public class PaginatedTableData implements TableData {
+public class PaginatedTableData extends ObservableTableData {
     private final TableData source;
     private final int pageSize;
     private int page;
@@ -41,22 +41,22 @@ public class PaginatedTableData implements TableData {
 
     public void next() {
         if (hasNext()) {
-            page++;
+            setPage(page + 1);
         }
     }
 
     public void previous() {
         if (hasPrevious()) {
-            page--;
+            setPage(page - 1);
         }
     }
 
     public void first() {
-        page = 0;
+        setPage(0);
     }
 
     public void last() {
-        page = Math.max(0, getTotalPages() - 1);
+        setPage(Math.max(0, getTotalPages() - 1));
     }
 
     public void goTo(int page) {
@@ -65,7 +65,16 @@ public class PaginatedTableData implements TableData {
                     "Page must be between 0 and " + (getTotalPages() - 1));
         }
 
-        this.page = page;
+        setPage(page);
+    }
+
+    /** Atualiza a página e, se ela realmente mudou, avisa os observadores. */
+    private void setPage(int newPage) {
+        if (newPage == page) {
+            return;
+        }
+        this.page = newPage;
+        notifyObservers();
     }
 
     public int totalRows() {

@@ -1,19 +1,18 @@
 package br.pucpr.table;
 
+import br.pucpr.table.model.ObservableTableData;
 import br.pucpr.table.model.TableData;
+import br.pucpr.table.model.TableDataObserver;
 import br.pucpr.table.reflection.Column;
 import java.util.ArrayList;
 
-public final class Table {
+public final class Table implements TableDataObserver {
   private TableData data;
   private Theme theme;
   private boolean alignRight;
 
   public Table(TableData data, Theme theme, boolean alignRight) {
-    if (data == null) {
-      throw new IllegalArgumentException("Data cannot be null");
-    }
-    this.data = data;
+    setData(data);
     setTheme(theme);
     this.alignRight = alignRight;
   }
@@ -31,7 +30,24 @@ public final class Table {
   }
 
   public void setData(TableData data) {
+    if (data == null) {
+      throw new IllegalArgumentException("Data cannot be null");
+    }
+    // Deixa de observar os dados antigos e passa a observar os novos, para
+    // continuar se redesenhando quando eles mudarem.
+    if (this.data instanceof ObservableTableData old) {
+      old.removeObserver(this);
+    }
     this.data = data;
+    if (data instanceof ObservableTableData observable) {
+      observable.addObserver(this);
+    }
+  }
+
+  /** Ao ser avisada de que os dados mudaram, a tabela se redesenha. */
+  @Override
+  public void changed(TableData data) {
+    print();
   }
 
   public Theme getTheme() {

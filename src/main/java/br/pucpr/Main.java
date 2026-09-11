@@ -63,45 +63,29 @@ public class Main {
                     new NameColumn());
 
     var pagination = new Pagination(userData, 2);
+    var paginatedData = (PaginatedTableData) pagination.data();
 
-    var paginatedTable = new Table(pagination.data(), LIGHT, true);
+    // "Outros componentes relacionados" também podem observar a mesma mudança.
+    // Aqui, um rótulo de status que mostra a página atual a cada mudança.
+    paginatedData.addObserver(
+        data ->
+            System.out.println(
+                "Página " + (pagination.page() + 1) + " de " + pagination.totalPages()));
 
+    // A tabela se registra sozinha como observadora dos dados paginados (dentro do
+    // construtor), então basta navegar entre as páginas: ela se redesenha sozinha.
+    var paginatedTable = new Table(paginatedData, LIGHT, true);
 
+    // Render inicial (nenhuma mudança ainda aconteceu).
     System.out.println("Página " + (pagination.page() + 1) + " de " + pagination.totalPages());
     paginatedTable.print();
 
-
+    // A partir daqui NÃO chamamos mais print(): cada mudança avisa os observadores.
     pagination.next();
-    System.out.println("Página " + (pagination.page() + 1) + " de " + pagination.totalPages());
-    paginatedTable.print();
-
-
     pagination.next();
-    System.out.println("Página " + (pagination.page() + 1) + " de " + pagination.totalPages());
-    paginatedTable.print();
-
     pagination.previous();
-
-    System.out.println(
-            "Voltando para página " + (pagination.page() + 1) + " de " + pagination.totalPages());
-
-    paginatedTable.print();
-
     pagination.first();
-
-    System.out.println(
-            "Primeira página: " + (pagination.page() + 1) + " de " + pagination.totalPages());
-
-    paginatedTable.print();
-
     pagination.last();
-
-    System.out.println(
-            "Última página: " + (pagination.page() + 1) + " de " + pagination.totalPages());
-
-    paginatedTable.print();
-
-
   }
 
 
